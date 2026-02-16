@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Premium Monitor</title>
+    <link rel="stylesheet" href="/static/app.css" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand__title">Premium Monitor</div>
+        <div class="brand__sub">QDII/ETF IOPV 估值溢价监控</div>
+      </div>
+      <div class="status">
+        <div class="status__pill" id="connPill">
+          <span class="dot dot--idle" id="connDot"></span>
+          <span class="status__text" id="connText">Connecting</span>
+        </div>
+        <div class="clock">
+          <div class="clock__label">Shanghai</div>
+          <div class="clock__time" id="clock">--:--:--</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="panel">
+        <div class="panel__title">Watchlist</div>
+        <div class="panel__grid">
+          <label class="field">
+            <span class="field__label">Symbols</span>
+            <input id="symbols" class="field__input" placeholder="513500,513100,159655" />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Threshold (%)</span>
+            <input id="threshold" class="field__input" type="number" step="0.01" />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Interval (s)</span>
+            <input id="interval" class="field__input" type="number" step="1" min="1" />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Window</span>
+            <input id="window" class="field__input" type="number" step="1" min="0" />
+          </label>
+
+          <label class="field">
+            <span class="field__label">Source</span>
+            <select id="source" class="field__input">
+              <option value="auto">auto</option>
+              <option value="em">em</option>
+              <option value="jsl">jsl</option>
+            </select>
+          </label>
+
+          <div class="actions">
+            <button class="btn btn--primary" id="applyBtn">Apply</button>
+            <button class="btn" id="refreshBtn">Refresh Now</button>
+            <button class="btn btn--ghost" id="pauseBtn">Pause</button>
+          </div>
+
+          <div class="toggles">
+            <label class="toggle">
+              <input type="checkbox" id="advanced" checked />
+              <span>Advanced columns</span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="onlyAlerts" />
+              <span>Only alerts</span>
+            </label>
+          </div>
+
+          <label class="field field--search">
+            <span class="field__label">Search</span>
+            <input id="search" class="field__input" placeholder="5135 / 纳指 / QDII ..." />
+          </label>
+        </div>
+
+        <div class="panel__meta">
+          <div class="meta__item">
+            <span class="meta__k">Last tick</span>
+            <span class="meta__v" id="lastTick">--</span>
+          </div>
+          <div class="meta__item">
+            <span class="meta__k">Warnings</span>
+            <span class="meta__v" id="warnCount">0</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="layout">
+        <section class="card">
+          <div class="card__title">Live Board</div>
+          <div class="tablewrap" id="tableWrap">
+            <table class="board" id="board">
+              <thead>
+                <tr>
+                  <th class="c-sym">Symbol</th>
+                  <th class="c-name">Name</th>
+                  <th class="c-num">Price</th>
+                  <th class="c-num">NAV</th>
+                  <th class="c-num">Gap</th>
+                  <th class="c-num c-prem">Premium</th>
+                  <th class="c-adv c-num">dPrem</th>
+                  <th class="c-adv c-num">z</th>
+                  <th class="c-adv c-num">rank</th>
+                  <th class="c-adv c-num">spr%</th>
+                  <th class="c-adv c-num">amt</th>
+                  <th class="c-spark">Trend</th>
+                  <th class="c-src">src</th>
+                  <th class="c-upd">updated</th>
+                </tr>
+              </thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <aside class="tray">
+          <section class="card card--tray">
+            <div class="card__title">Alert Tray</div>
+            <div class="tray__hint">premium &gt; threshold</div>
+            <div class="tray__list" id="alertList"></div>
+          </section>
+
+          <section class="card card--tray">
+            <div class="card__title">Warnings</div>
+            <div class="log" id="warnLog"></div>
+          </section>
+        </aside>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
+

@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv*/
+venv/
+
+# Local outputs
+*.csv
+*.jsonl
+*.log
+.premium_state.json
+
+# IDE
+.vscode/
+.idea/
