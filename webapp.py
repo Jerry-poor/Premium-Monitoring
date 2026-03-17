@@ -31,7 +31,7 @@ TZ = ZoneInfo("Asia/Shanghai")
 @dataclass(frozen=True)
 class MonitorConfig:
     enabled: bool = True
-    symbols: tuple[str, ...] = ("513500",)
+    symbols: tuple[str, ...] = ("513500", "513100", "159655", "513520", "159632", "513300", "513110", "513870", "159941", "159659", "159612")
     threshold: float = 0.8
     interval: int = 60
     window: int = 20
@@ -453,9 +453,9 @@ def build_app(state: AppState) -> FastAPI:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Web UI for Premium-Monitoring (方案A：交易终端风).")
     p.add_argument("--host", default="127.0.0.1")
-    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--port", type=int, default=4567)
     p.add_argument("--reload", action="store_true", help="Enable auto-reload (dev)")
-    p.add_argument("--symbols", default="513500", help="ETF codes, comma-separated. Example: 513500,513100")
+    p.add_argument("--symbols", default="513500,513100,159655,513520,159632,513300,513110,513870,159941,159659,159612", help="ETF codes, comma-separated.")
     p.add_argument("--threshold", type=float, default=0.8)
     p.add_argument("--interval", type=int, default=60)
     p.add_argument("--window", type=int, default=20)

@@ -16,7 +16,7 @@ pip install -r requirements.txt
 pip install -r requirements.txt -r requirements-web.txt
 ```
 
-启动 UI（默认 `http://127.0.0.1:8000/`）：
+启动 UI（默认 `http://127.0.0.1:4567/`）：
 
 ```bash
 python webapp.py --symbols 513500,513100,159655,513520,159632 --threshold 0.8 --interval 60 --window 20
@@ -46,7 +46,7 @@ cd frontend
 npm run dev
 ```
 
-然后打开 `http://127.0.0.1:5173/`（Vite 已代理 `/api` 和 `/ws` 到 `127.0.0.1:8000`）。
+然后打开 `http://127.0.0.1:5173/`（Vite 已代理 `/api` 和 `/ws` 到 `127.0.0.1:4567`）。
 
 说明：
 

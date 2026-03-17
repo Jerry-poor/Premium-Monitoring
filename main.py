@@ -8,6 +8,7 @@ import json
 import math
 import os
 import statistics
+import sys
 import time
 from collections import deque
 from dataclasses import dataclass
@@ -20,6 +21,14 @@ import akshare as ak
 import requests
 
 Source = Literal["auto", "em", "jsl"]
+
+for _stream_name in ("stdout", "stderr"):
+    _stream = getattr(sys, _stream_name, None)
+    if _stream is not None and hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
 
 
 @dataclass(frozen=True)
@@ -61,6 +70,31 @@ def _calc_premium_pct(price: float | None, nav: float | None) -> float | None:
     if price is None or nav is None or nav == 0:
         return None
     return (price - nav) / nav * 100.0
+
+
+def _symbol_to_secid(symbol: str) -> str | None:
+    sym = str(symbol).strip()
+    if not sym or not sym.isdigit():
+        return None
+    if sym.startswith(("5", "6")):
+        return f"1.{sym}"
+    if sym.startswith(("0", "1", "2", "3")):
+        return f"0.{sym}"
+    return None
+
+
+def _normalize_em_price(value: Any, nav: float | None = None) -> float | None:
+    price = _to_float(value)
+    if price is None:
+        return None
+
+    # Some Eastmoney endpoints expose ETF price fields as integer milliprice, e.g. 2284 -> 2.284.
+    if float(price).is_integer() and abs(price) >= 100:
+        if nav is not None and nav > 0 and abs(price / 1000.0 - nav) < abs(price - nav):
+            return price / 1000.0
+        if nav is None and abs(price) >= 1000:
+            return price / 1000.0
+    return price
 
 
 STATE_VERSION = 1
@@ -221,6 +255,54 @@ def fetch_quote_jsl(symbol: str) -> EtfQuote | None:
     return quotes.get(symbol)
 
 
+def _fetch_quotes_jsl_market(
+    market: str,
+    *,
+    retries: int,
+    backoff: float,
+) -> tuple[list[dict[str, Any]], Exception | None]:
+    market = str(market).strip().upper()
+    if market not in {"A", "E", "C"}:
+        return [], ValueError(f"Unsupported JSL market: {market}")
+
+    url = f"https://www.jisilu.cn/data/qdii/qdii_list/{market}"
+    params = {
+        "___jsl": "LST___t=1728207798534",
+        # Ask for a larger page size to reduce surprises if JSL expands the list again.
+        "rp": "200",
+    }
+
+    def _do_request():
+        r = requests.get(
+            url,
+            params=params,
+            timeout=15,
+            headers={
+                "User-Agent": "Mozilla/5.0",
+                "Referer": "https://www.jisilu.cn/data/qdii/",
+            },
+        )
+        r.raise_for_status()
+        return r.json()
+
+    data, err = _try_call(_do_request, retries=retries, backoff=backoff)
+    if err is not None or not isinstance(data, dict):
+        return [], err
+
+    rows = data.get("rows")
+    if not isinstance(rows, list):
+        return [], None
+
+    out: list[dict[str, Any]] = []
+    for item in rows:
+        if not isinstance(item, dict):
+            continue
+        cell = item.get("cell")
+        if isinstance(cell, dict):
+            out.append(cell)
+    return out, None
+
+
 def _em_update_time_to_str(value: Any) -> str | None:
     """
     Eastmoney uses epoch seconds for update time (f124). Convert to Asia/Shanghai string.
@@ -324,25 +406,28 @@ def fetch_quotes_em(
         return {}, None
 
     sym_set = set(syms)
+    secids = [_symbol_to_secid(sym) for sym in syms]
+    secids = [s for s in secids if s]
+    if not secids:
+        return {}, ValueError("No valid symbols for Eastmoney secids")
 
-    url = "https://88.push2.eastmoney.com/api/qt/clist/get"
+    url = "https://push2.eastmoney.com/api/qt/ulist.np/get"
     params = {
-        "pn": "1",
-        # Try to fetch everything in one shot to reduce flakiness.
-        "pz": "5000",
-        "po": "1",
-        "np": "1",
+        "secids": ",".join(secids),
         "ut": "bd1d9ddb04089700cf9c27f6f7426281",
-        "fltt": "2",
-        "invt": "2",
-        "wbp2u": "|0|0|0|web",
-        "fid": "f12",
-        "fs": "b:MK0021,b:MK0022,b:MK0023,b:MK0024,b:MK0827",
         "fields": "f12,f14,f2,f441,f124,f5,f6,f7,f8,f31,f32",
     }
 
     def _do_request():
-        r = requests.get(url, params=params, timeout=15)
+        r = requests.get(
+            url,
+            params=params,
+            timeout=15,
+            headers={
+                "User-Agent": "Mozilla/5.0",
+                "Referer": "https://quote.eastmoney.com/",
+            },
+        )
         r.raise_for_status()
         return r.json()
 
@@ -358,8 +443,8 @@ def fetch_quotes_em(
                 if not sym or sym not in sym_set:
                     continue
                 name = str(item.get("f14")) if item.get("f14") is not None else None
-                price = _to_float(item.get("f2"))
                 nav = _to_float(item.get("f441"))
+                price = _normalize_em_price(item.get("f2"), nav)
                 premium = _calc_premium_pct(price, nav)
                 out[sym] = EtfQuote(
                     symbol=sym,
@@ -390,41 +475,26 @@ def fetch_quotes_jsl(
     *,
     retries: int = 2,
     backoff: float = 0.5,
-) -> tuple[dict[str, EtfQuote], Exception | None]:
+) -> tuple[dict[str, EtfQuote], Exception | str | None]:
     syms = [str(s).strip() for s in symbols]
     syms = [s for s in syms if s]
     if not syms:
         return {}, None
 
     # JSL has multiple market tabs (A/E/C); fetch them all for broader coverage.
-    tables: list[Any] = []
+    rows: list[dict[str, Any]] = []
     last_err: Exception | None = None
-    for fn in (ak.qdii_a_index_jsl, ak.qdii_e_index_jsl, ak.qdii_e_comm_jsl):
-        df, err = _try_call(fn, retries=retries, backoff=backoff)
+    for market in ("A", "E", "C"):
+        market_rows, err = _fetch_quotes_jsl_market(market, retries=retries, backoff=backoff)
         if err is not None:
             last_err = err
             continue
-        if df is not None:
-            tables.append(df)
+        rows.extend(market_rows)
 
-    if not tables:
+    if not rows:
         return {}, last_err
 
     sym_set = set(syms)
-    rows: list[dict[str, Any]] = []
-    for df in tables:
-        try:
-            codes = df["代码"].astype(str)
-            df2 = df.loc[codes.isin(sym_set)]
-        except Exception:
-            df2 = df
-        try:
-            rows.extend(df2.to_dict(orient="records"))
-        except Exception:
-            try:
-                rows.extend([r.to_dict() for _, r in df2.iterrows()])
-            except Exception:
-                continue
 
     out: dict[str, EtfQuote] = {}
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -460,7 +530,13 @@ def fetch_quotes_jsl(
         except Exception:
             continue
 
-    return out, None
+    if out:
+        return out, None
+
+    return {}, (
+        "JSL qdii_list returned no requested symbols. "
+        "Anonymous access currently exposes only a limited A/E list, and market C is empty."
+    )
 
 
 def get_quotes_batch(
