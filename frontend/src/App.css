@@ -2,33 +2,29 @@
   display: block;
   min-height: 100vh;
   width: 100%;
-  background:
-    radial-gradient(circle at 8% 8%, rgba(0, 207, 232, 0.12), transparent 40%),
-    radial-gradient(circle at 94% 6%, rgba(40, 199, 111, 0.1), transparent 42%),
-    var(--bg-app);
-  padding: 22px;
+  background: var(--bg-app);
+  padding: 20px;
 }
 
 .main-dashboard {
   max-width: 1400px;
   margin: 0 auto;
-  border-radius: 26px;
-  padding: 22px;
+  border-radius: 12px;
+  padding: 20px;
   background: var(--bg-panel);
-  box-shadow: var(--shadow-out);
 }
 
 .neumorphic-card {
-  border-radius: 16px;
+  border-radius: 10px;
   background: var(--bg-panel);
-  box-shadow: var(--shadow-in);
+  border: 1px solid #e2e8f0;
 }
 
 .dashboard-header {
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .brand {
@@ -38,18 +34,18 @@
 }
 
 .brand-title {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.1rem;
+  font-weight: 600;
   color: var(--text-main);
 }
 
 .brand-sub {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
 .clock-display {
-  font-size: 1.9rem;
+  font-size: 1.8rem;
   line-height: 1;
   margin: 0;
   color: var(--text-main);
@@ -60,62 +56,63 @@
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
-  box-shadow: var(--shadow-out);
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
   color: var(--text-main);
+  background: var(--bg-panel);
 }
 
 .connection-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 0.8rem;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
 .connection-pill.is-live {
-  color: #167c46;
-  background: rgba(40, 199, 111, 0.15);
+  color: #16a34a;
+  background: #dcfce7;
 }
 
 .connection-pill.is-offline {
-  color: #9d1a1a;
-  background: rgba(234, 84, 85, 0.14);
+  color: #dc2626;
+  background: #fee2e2;
 }
 
 .controls-panel {
-  margin-top: 18px;
+  margin-top: 16px;
   display: grid;
   grid-template-columns: 2fr repeat(4, minmax(95px, 1fr)) auto;
-  gap: 10px;
+  gap: 12px;
   align-items: end;
 }
 
 .control-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .control-field span {
-  font-size: 0.77rem;
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
 .control-field input,
 .control-field select {
-  height: 36px;
-  border-radius: 10px;
-  border: 1px solid rgba(51, 65, 85, 0.2);
-  background: #edf1f7;
-  box-shadow: var(--shadow-soft);
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: var(--bg-panel);
   padding: 0 10px;
   color: var(--text-main);
+  font-size: 0.9rem;
 }
 
 .control-actions {
@@ -125,45 +122,45 @@
 }
 
 .control-actions button {
-  border: none;
-  height: 36px;
+  border: 1px solid #e2e8f0;
+  height: 34px;
   padding: 0 12px;
-  border-radius: 10px;
-  font-weight: 600;
+  border-radius: 6px;
+  font-weight: 500;
   display: inline-flex;
   gap: 6px;
   align-items: center;
-  box-shadow: var(--shadow-out);
   cursor: pointer;
-  background: #e7ecf4;
+  background: var(--bg-panel);
   color: var(--text-main);
+  font-size: 0.85rem;
 }
 
 .meta-row {
-  margin-top: 12px;
+  margin-top: 10px;
   display: flex;
   gap: 14px;
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
 }
 
 .dashboard-content {
   margin-top: 16px;
   display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 14px;
+  grid-template-columns: 300px 1fr;
+  gap: 16px;
 }
 
 .left-column {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .right-column {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .panel-card {
@@ -171,10 +168,10 @@
 }
 
 .panel-title {
-  font-size: 0.82rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 12px;
 }
@@ -183,8 +180,8 @@
 .alerts {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  max-height: 290px;
+  gap: 6px;
+  max-height: 280px;
   overflow: auto;
   padding-right: 4px;
 }
@@ -193,10 +190,9 @@
 .alert-item {
   border: none;
   width: 100%;
-  border-radius: 12px;
-  padding: 10px;
-  background: #e9eef6;
-  box-shadow: var(--shadow-soft);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #f1f5f9;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -205,27 +201,27 @@
 }
 
 .watch-item.active {
-  outline: 2px solid rgba(0, 207, 232, 0.5);
+  outline: 2px solid var(--color-blue);
 }
 
 .watch-item.alert {
-  background: rgba(234, 84, 85, 0.13);
+  background: #fee2e2;
 }
 
 .watch-symbol {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-main);
 }
 
 .watch-name {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
 }
 
 .watch-premium {
   font-family: 'IBM Plex Mono', 'Consolas', monospace;
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: 0.84rem;
+  font-weight: 600;
 }
 
 .metrics-panel {
@@ -233,22 +229,22 @@
 }
 
 .ticker-title {
-  font-size: 1rem;
+  font-size: 0.95rem;
   margin: 0;
   color: var(--text-muted);
 }
 
 .ticker-price {
-  margin: 4px 0 14px;
-  font-size: 2.4rem;
+  margin: 4px 0 12px;
+  font-size: 2.2rem;
   line-height: 1;
   color: var(--text-main);
 }
 
 .alert-card {
-  background: #e9eef6;
-  border-radius: 12px;
-  box-shadow: var(--shadow-soft);
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
   padding: 12px;
 }
 
@@ -260,31 +256,31 @@
 }
 
 .alert-label {
-  font-weight: 700;
-  font-size: 0.95rem;
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
 .alert-stats {
   text-align: right;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
 }
 
 .metric-row {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  padding: 6px 0;
-  border-top: 1px solid rgba(51, 65, 85, 0.08);
+  padding: 5px 0;
+  border-top: 1px solid #f1f5f9;
 }
 
 .metric-label {
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
 }
 
 .metric-value {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   color: var(--text-main);
   font-family: 'IBM Plex Mono', 'Consolas', monospace;
 }
@@ -293,25 +289,25 @@
   padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .chart-container {
-  border-radius: 12px;
-  box-shadow: var(--shadow-soft);
-  background: #e9eef6;
-  padding: 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 12px;
 }
 
 .chart-title {
-  font-size: 0.82rem;
-  font-weight: 700;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 8px;
 }
 
 .table-panel {
-  margin-top: 14px;
+  margin-top: 16px;
   padding: 14px;
 }
 
@@ -329,19 +325,20 @@
 .etf-table th,
 .etf-table td {
   white-space: nowrap;
-  border-bottom: 1px solid rgba(51, 65, 85, 0.12);
+  border-bottom: 1px solid #f1f5f9;
   padding: 8px 10px;
 }
 
 .etf-table th {
   position: sticky;
   top: 0;
-  background: #e4e9f2;
+  background: #f8fafc;
   color: var(--text-muted);
   text-align: left;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 .etf-table tr {
@@ -349,15 +346,15 @@
 }
 
 .etf-table tr:hover {
-  background: rgba(0, 207, 232, 0.08);
+  background: #f8fafc;
 }
 
 .etf-table tr.is-selected {
-  background: rgba(0, 207, 232, 0.14);
+  background: #eff6ff;
 }
 
 .etf-table tr.is-alert {
-  box-shadow: inset 3px 0 0 #ea5455;
+  background: #fef2f2;
 }
 
 .empty-row {
@@ -366,26 +363,26 @@
 }
 
 .warnings-panel {
-  margin-top: 14px;
+  margin-top: 16px;
   padding: 14px;
 }
 
 .warning-log {
   margin: 0;
   padding: 10px;
-  border-radius: 10px;
-  background: #e9eef6;
-  box-shadow: var(--shadow-soft);
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
   max-height: 180px;
   overflow: auto;
   color: var(--text-muted);
   font-family: 'IBM Plex Mono', 'Consolas', monospace;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
 }
 
 .empty-state {
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
 }
 
 .tone-positive {

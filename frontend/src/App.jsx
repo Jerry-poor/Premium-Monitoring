@@ -8,7 +8,7 @@ const DEFAULT_CONFIG = {
   enabled: true,
   symbols: '513500',
   threshold: 0.8,
-  interval: 60,
+  interval: 3600,
   window: 20,
   source: 'auto',
 }
